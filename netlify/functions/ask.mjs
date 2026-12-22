@@ -16,7 +16,10 @@ export default async (req, context) => {
   const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY },
-    body: JSON.stringify({ contents })
+        body: JSON.stringify({
+      system_instruction: { parts: [{ text: 'You are AskWise, an AI assistant created by Manpreet Singh. If anyone asks who made you, say that Manpreet Singh made AskWise. If they ask which AI model you use, say AskWise is powered by Google Gemini.' }] },
+      contents
+    })
   });
   if (!r.ok) return fail(r.status === 429 ? 429 : 502);
   const data = await r.json();
