@@ -1,113 +1,200 @@
-<!doctype html>
-<html lang="hi-Latn">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AskWise</title>
-<meta name="claude:search" content="AskWise, an AI chat app in Hindi, Hinglish and English. Type any question and Claude answers, with an optional web search check. Simple chatbot interface with question and answer bubbles.">
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff;--card:#f4f4f4;--ink:#0d0d0d;--me:#e8e8e8;--meink:#0d0d0d;--sun:#10a37f}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#212121;--card:#2f2f2f;--ink:#ececec;--me:#3a3a3a;--meink:#ececec}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#212121;--card:#2f2f2f;--ink:#ececec;--me:#3a3a3a;--meink:#ececec}
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:500 16px/1.5 'Baloo 2',system-ui,sans-serif;display:flex;flex-direction:column}
-claude-header{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--card)}
-h1{font-size:22px;margin:0;flex:1}
-#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
-.m{max-width:88%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere}
-.a{background:transparent;align-self:flex-start;border-bottom-left-radius:4px}
-.q{background:var(--me);color:var(--meink);align-self:flex-end;border-bottom-right-radius:4px}
-.a a{display:block;color:inherit;font-size:13px}
-footer{padding:8px 12px 80px}
-#brand{margin:auto 0;text-align:center;font-size:clamp(48px,15vw,88px);font-weight:700;line-height:1.3}
-#chat:has(.q) #brand{display:none}
-[hidden]{display:none!important}
-.m img{display:block;max-width:100%;max-height:200px;border-radius:10px}
-#imgrow{display:flex;gap:8px;align-items:center;margin-bottom:6px;font-size:14px}
-#file{min-width:0;flex:1;color:var(--ink)}
-#rm{padding:4px 10px}
-label{font-size:14px;display:block;margin-bottom:6px}
-.row{display:flex;gap:8px}
-textarea{flex:1;min-width:0;resize:none;border:0;border-radius:14px;padding:10px 12px;background:var(--card);color:var(--ink);font:inherit}
-button{border:0;border-radius:14px;padding:0 18px;background:#e5e5e5;color:#0d0d0d;font:700 16px 'Baloo 2',system-ui,sans-serif}
-button:disabled{opacity:.5}
+body{margin:0;background:#212121;color:#eee;font:16px Arial,sans-serif}
+header{padding:18px;display:flex;justify-content:space-between;border-bottom:1px solid #444}
+h1{margin:0;color:white}
+main{max-width:520px;margin:35px auto;padding:20px}
+.card{background:#303030;border-radius:16px;padding:22px;margin:15px 0}
+input,textarea{width:100%;padding:14px;margin:8px 0;border:0;border-radius:10px;background:#444;color:white;font-size:16px}
+button{padding:13px 18px;border:0;border-radius:10px;background:#eee;color:#111;font-weight:bold;margin:6px 3px;cursor:pointer}
+.primary{background:#4285f4;color:white}
+.google{background:white;color:#222;width:100%}
+.hidden{display:none!important}
+#chat{min-height:150px}
+.message{padding:12px;margin:10px 0;border-radius:12px;background:#383838;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:#454545;text-align:right}
+small{color:#aaa}
 </style>
 </head>
 <body>
-<claude-header><h1>AskWise</h1><select id="lang" aria-label="Language" style="font:inherit;border-radius:10px;padding:4px;background:var(--card);color:var(--ink)"><option value="hi">Hinglish</option><option value="en">English</option><option value="dv">हिन्दी</option></select></claude-header>
-<main id="chat" aria-live="polite"><div id="brand">AskWise</div><div class="m a" id="hello">Namaste! Koi bhi sawaal poochho. Zaroori baaton ko kisi bharosemand jagah se bhi check kar lena.</div></main>
-<footer>
-<label id="webl" hidden><input type="checkbox" id="web"> <span id="webt">Web se check karo (thoda slow)</span></label>
-<div id="imgrow" hidden><span aria-hidden="true">📷</span><input type="file" id="file" accept="image/*" aria-label="Photo"><button type="button" id="rm" aria-label="Remove photo" hidden>✕</button></div>
-<div class="row"><textarea id="t" rows="2" placeholder="Apna sawaal likho" aria-label="Sawaal"></textarea><button id="send" disabled>Poochho</button></div>
-</footer>
-<script>
-const $=id=>document.getElementById(id),chat=$('chat'),t=$('t'),send=$('send');
-const L={dv:{rules:'हिन्दी में, देवनागरी लिपि में जवाब दो।',hello:'नमस्ते! कोई भी सवाल पूछिए। ज़रूरी बातों को किसी भरोसेमंद जगह से भी जाँच लीजिए।',web:'वेब से जाँचें (थोड़ा धीमा)',ph:'अपना सवाल लिखें',btn:'पूछें',wait:'सोच रहा हूँ…',limit:'सीमा पूरी हो गई है। थोड़ी देर बाद पूछें।',perm:'AI इस्तेमाल करने की अनुमति नहीं मिली। पेज दोबारा खोलकर Allow चुनें।',fail:'जवाब नहीं मिल पाया। दोबारा पूछें।',off:'यहाँ AI चालू नहीं हो पाया। claude.ai पर साइन इन करके यह पेज खोलें।'},hi:{rules:'Hinglish mein jawab do.',hello:'Namaste! Koi bhi sawaal poochho. Zaroori baaton ko kisi bharosemand jagah se bhi check kar lena.',web:'Web se check karo (thoda slow)',ph:'Apna sawaal likho',btn:'Poochho',wait:'Soch raha hoon…',limit:'Limit ho gayi hai. Thodi der baad poochho.',perm:'AI use karne ki permission nahi mili. Page dobara kholkar Allow karo.',fail:'Jawab nahi aa paya. Dobara poochho.',off:'Yahan AI chalu nahi ho paya. Is page ko thodi der baad kholo.'},en:{rules:'Answer in English.',hello:'Hello! Ask me anything. Please verify important information with a reliable source.',web:'Check the web (a bit slower)',ph:'Type your question',btn:'Ask',wait:'Thinking…',limit:'Usage limit reached. Please try again later.',perm:'Permission to use AI was not granted. Reopen the page and select Allow.',fail:'Could not get an answer. Please try again.',off:'AI is not available here. Sign in to claude.ai and open this page.'}};
-const T=()=>L[$('lang').value];
-$('lang').onchange=()=>{const x=T();$('hello').textContent=x.hello;$('webt').textContent=x.web;t.placeholder=x.ph;t.setAttribute('aria-label',x.ph);send.textContent=x.btn;document.documentElement.lang={en:'en',dv:'hi',hi:'hi-Latn'}[$('lang').value]};
-let history=[],sample=null,busy=false,img=null,preview='';
-const DEF={hi:'Is photo ko samjhao',en:'Describe this photo',dv:'इस फ़ोटो को समझाइए'};
-function clearImg(){img=null;preview='';$('file').value='';$('rm').hidden=true}
-$('rm').onclick=clearImg;
-$('file').onchange=async()=>{
-  const f=$('file').files[0];if(!f)return clearImg();
-  img=null;send.disabled=true;
-  try{
-    const b=await createImageBitmap(f),k=Math.min(1,1600/Math.max(b.width,b.height)),c=document.createElement('canvas');
-    c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);
-    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(b,0,0,c.width,c.height);
-    preview=c.toDataURL('image/jpeg',.85);
-    img=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));
-    $('rm').hidden=false;
-  }catch(e){clearImg();bubble('a',T().fail)}
-  send.disabled=busy||!sample;
+
+<header>
+<h1>AskWise</h1>
+<div id="profile" class="hidden">
+<span id="username"></span>
+<button id="logout">Logout</button>
+</div>
+</header>
+
+<main>
+
+<section id="auth">
+<div class="card">
+<h2>Welcome to AskWise</h2>
+<p>Login or create your account to continue.</p>
+
+<button class="google" id="googleLogin">
+Continue with Google
+</button>
+
+<hr>
+
+<h3>Email Login / Sign Up</h3>
+<input id="email" type="email" placeholder="Enter your email">
+<input id="password" type="password" placeholder="Password">
+
+<button class="primary" id="login">Login</button>
+<button id="signup">Create Account</button>
+
+<p id="status"></p>
+<small>Sign up karne ke liye apna email aur password enter karo.</small>
+</div>
+</section>
+
+<section id="app" class="hidden">
+<div class="card">
+<h2>AskWise AI</h2>
+<p>Namaste! Koi bhi sawaal poochho.</p>
+<div id="chat"></div>
+<textarea id="question" rows="3"
+placeholder="Apna sawaal likho..."></textarea>
+<button class="primary" id="ask">Poochho</button>
+</div>
+</section>
+
+</main>
+
+<script type="module">
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
+import {
+getAuth,
+onAuthStateChanged,
+GoogleAuthProvider,
+signInWithRedirect,
+getRedirectResult,
+signInWithEmailAndPassword,
+createUserWithEmailAndPassword,
+signOut
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyBNGAy5uTRhzb_r_oAvKsrq7DaSTnn7qIc",
+authDomain: "askwise-in.firebaseapp.com",
+projectId: "askwise-in",
+storageBucket: "askwise-in.firebasestorage.app",
+messagingSenderId: "141421387678",
+appId: "1:141421387678:web:b5931a2bacd64b6413c08f",
+measurementId: "G-6PN0YZ2345"
 };
-function bubble(cls,text){const d=document.createElement('div');d.className='m '+cls;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
-async function ask(){
-  const q=t.value.trim()||(img?DEF[$('lang').value]:'');
-  if(!q||busy||!sample)return;
-  busy=true;send.disabled=true;t.value='';
-  const mine=bubble('q',q);
-  if(img){const im=new Image();im.src=preview;im.alt='Photo';mine.prepend(im)}
-  const out=bubble('a',T().wait);
-  const msgs=history.slice(-12).concat({role:'user',content:q});
-  msgs[0]={role:'user',content:'You are a helpful AI. Keep answers clear and short. Do not use Markdown. If unsure, say so instead of guessing.\n\n'+msgs[0].content};
-  msgs[msgs.length-1]={role:'user',content:msgs[msgs.length-1].content+'\n\n('+T().rules+')'};
-  const opts={cache:false,onText:({text})=>{out.textContent=text;chat.scrollTop=chat.scrollHeight}};
-  if($('web').checked)opts.webSearch=true;
-  if(img)opts.images=[img];
-  try{
-    const r=await sample(msgs,opts);
-    out.textContent=r.text;
-    (r.sources||[]).slice(0,3).forEach(s=>{
-      if(!/^https?:\/\//.test(s.url))return;
-      const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener';a.textContent=s.title||s.url;out.appendChild(a)});
-    history.push({role:'user',content:q},{role:'assistant',content:r.text});
-  }catch(e){
-    out.textContent=e.code==='rate_limited'?T().limit:e.code==='not_granted'?T().perm:T().fail;
-    t.value=q;
-  }
-  busy=false;send.disabled=false;
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const provider = new GoogleAuthProvider();
+
+const $ = id => document.getElementById(id);
+
+function message(text){
+$("status").textContent = text;
 }
-send.onclick=ask;
-t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();ask()}};
-const b64=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)});
-async function server(messages,opts){
-  const image=opts.images?await b64(opts.images[0]):null;
-  const res=await fetch('/api/ask',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages,image})});
-  if(!res.ok)throw {code:res.status===429?'rate_limited':'failed'};
-  return res.json();
+
+$("googleLogin").onclick = async () => {
+try {
+await signInWithRedirect(auth, provider);
+} catch(e) {
+message(e.message);
 }
-server.limits=async()=>({images:true});
-(async()=>{
-  sample=server;
-  if(!sample){bubble('a',T().off);return}
-  send.disabled=false;
-  try{const c=await sample.limits();if(c.webSearch)$('webl').hidden=false;if(c.images)$('imgrow').hidden=false}catch(e){}
-})();
+};
+
+getRedirectResult(auth).catch(e => message(e.message));
+
+$("signup").onclick = async () => {
+try {
+const email = $("email").value.trim();
+const password = $("password").value;
+if(!email || password.length < 6){
+message("Email aur minimum 6 character password enter karo.");
+return;
+}
+await createUserWithEmailAndPassword(auth,email,password);
+message("Account created successfully!");
+} catch(e) {
+message(e.message);
+}
+};
+
+$("login").onclick = async () => {
+try {
+const email = $("email").value.trim();
+const password = $("password").value;
+await signInWithEmailAndPassword(auth,email,password);
+} catch(e) {
+message(e.message);
+}
+};
+
+onAuthStateChanged(auth,user => {
+if(user){
+$("auth").classList.add("hidden");
+$("app").classList.remove("hidden");
+$("profile").classList.remove("hidden");
+$("username").textContent = user.displayName || user.email;
+}else{
+$("auth").classList.remove("hidden");
+$("app").classList.add("hidden");
+$("profile").classList.add("hidden");
+}
+});
+
+$("logout").onclick = async () => {
+await signOut(auth);
+};
+
+function addMessage(text,cls){
+const div=document.createElement("div");
+div.className="message "+cls;
+div.textContent=text;
+$("chat").appendChild(div);
+return div;
+}
+
+$("ask").onclick = async () => {
+const q=$("question").value.trim();
+if(!q)return;
+
+$("question").value="";
+addMessage(q,"user");
+const output=addMessage("Soch raha hoon...","");
+
+$("ask").disabled=true;
+
+try{
+const response=await fetch("/api/ask",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+messages:[{role:"user",content:q}]
+})
+});
+
+if(!response.ok)throw new Error("AI server error");
+
+const data=await response.json();
+output.textContent=data.text || "Answer nahi mila.";
+
+}catch(e){
+output.textContent="AI server se connection nahi ho paya.";
+}finally{
+$("ask").disabled=false;
+}
+};
 </script>
 </body>
 </html>
