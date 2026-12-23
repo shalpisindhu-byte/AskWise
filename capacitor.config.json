@@ -1,0 +1,9 @@
+{
+  "appId": "com.askwise.app",
+  "appName": "AskWise",
+  "webDir": "www",
+  "server": {
+    "url": "https://askwisein.netlify.app",
+    "cleartext": false
+  }
+}
