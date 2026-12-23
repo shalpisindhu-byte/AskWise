@@ -216,7 +216,7 @@ from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 
 import {
  getAuth,onAuthStateChanged,GoogleAuthProvider,
- signInWithRedirect,getRedirectResult,
+ signInWithPopup,getRedirectResult,
  signInWithEmailAndPassword,
  createUserWithEmailAndPassword,signOut
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
@@ -505,7 +505,7 @@ function authError(e){
   'auth/email-already-in-use':'Ye email pehle se registered hai.',
   'auth/weak-password':'Password kam se kam 6 characters ka hona chahiye.',
   'auth/invalid-email':'Email address sahi nahi hai.',
-  'auth/popup-blocked':'Google login redirect se try karein.',
+  'auth/popup-blocked':'Browser ne login window rok di. Popup allow karke dobara try karein.',
   'auth/unauthorized-domain':'Firebase Authorized Domains mein website domain add karein.'
  };
  $('authMessage').textContent=map[e.code]||e.message||'Login nahi ho paya.';
@@ -513,7 +513,7 @@ function authError(e){
 
 $('googleLogin').onclick=async()=>{
  try{
-  await signInWithRedirect(auth,provider);
+  await signInWithPopup(auth,provider);
  }catch(e){authError(e)}
 };
 
