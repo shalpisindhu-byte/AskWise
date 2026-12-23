@@ -683,5 +683,18 @@ server.limits=async()=>({images:true});
  }catch(e){}
 })();
 </script>
+ <style>footer{padding-bottom:80px!important}</style>
+<script>
+window.addEventListener('load', function () {
+  function englishLabels() {
+    var box = document.querySelector('textarea');
+    var btn = document.getElementById('send');
+    if (box) box.placeholder = 'Type your question';
+    if (btn) btn.textContent = 'Ask';
+  }
+  englishLabels();
+  document.addEventListener('change', function () { setTimeout(englishLabels, 0); });
+});
+</script>
 </body>
 </html>
