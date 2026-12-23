@@ -1,1 +1,19 @@
-{"type":"module"}
+
+{
+  "name": "askwise",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "mkdir -p www && cp index.html manifest.json icon-192.png icon-512.png www/",
+    "android": "npx cap add android",
+    "sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  }
+}
