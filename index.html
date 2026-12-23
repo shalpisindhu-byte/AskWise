@@ -132,7 +132,24 @@ textarea{
 </head>
 
 <body>
-
+<button id="installBtn" style="position:fixed;left:12px;bottom:16px;z-index:50;padding:10px 14px;border:0;border-radius:12px;background:#10a37f;color:#fff;font-weight:bold">📲 Install App</button>
+<script>
+var installEvent = null;
+var installBtn = document.getElementById('installBtn');
+if (window.matchMedia('(display-mode: standalone)').matches) installBtn.hidden = true;
+window.addEventListener('beforeinstallprompt', function (e) {
+  e.preventDefault();
+  installEvent = e;
+});
+installBtn.onclick = function () {
+  if (installEvent) {
+    installEvent.prompt();
+    installEvent = null;
+  } else {
+    alert('Chrome mein ye site kholo, phir ⋮ menu dabao aur "Add to Home screen" ya "Install app" chuno.');
+  }
+};
+</script>
 <claude-header>
  <button id="historyBtn" aria-label="Chat history">☰</button>
  <h1>AskWise</h1>
